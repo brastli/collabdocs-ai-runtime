@@ -19,6 +19,6 @@ COPY --from=client /app/node_modules ./node_modules
 COPY --from=client /app/dist ./dist
 COPY api.py word_import.py sync.mjs serve.py Caddyfile ./
 USER app
-ENV DB_PATH=/data/docs.db SYNC_HOST=127.0.0.1 SYNC_URL=http://127.0.0.1:1234 PORT=10000
+ENV BROWSER_AI=1 DB_PATH=/data/docs.db SYNC_HOST=127.0.0.1 SYNC_URL=http://127.0.0.1:1234 PORT=10000
 EXPOSE 10000
 CMD ["python","serve.py"]

@@ -21,7 +21,11 @@ export type Note = {
   parent: number | null;
   status: string;
 };
-export type Detail = Doc & { grants: Record<number, string>; notes: Note[] };
+export type Detail = Doc & {
+  browserAI?: boolean;
+  grants: Record<number, string>;
+  notes: Note[];
+};
 export async function api<T = any>(
   path: string,
   method = "GET",

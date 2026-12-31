@@ -23,6 +23,7 @@
     "@tiptap/pm": "3.35.3",
     "@tiptap/react": "3.35.3",
     "@tiptap/starter-kit": "3.35.3",
+    "@wllama/wllama": "^2.4.0",
     "diff": "^8.0.4",
     "docx": "^9.23.0",
     "lucide-react": "1.31.0",

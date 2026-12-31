@@ -35,6 +35,7 @@ export function Review({
   close,
   launch,
 }: Props) {
+  const [progress, showProgress] = useState("");
   const [body, write] = useState(""),
     [reply, respond] = useState(0),
     [answer, setAnswer] = useState(""),
@@ -229,7 +230,7 @@ export function Review({
       if (ask && !body.trim()) throw Error("Enter a question.");
       if (ask && base !== source) remember([]);
 
-      const result = await api(path + "/assist", "POST", {
+      let result = await api(path + "/assist", "POST", {
         text: source,
         action,
         instruction: action === "Custom" || ask ? body : "",
@@ -240,6 +241,10 @@ export function Review({
       if (ask) {
         remember([...context, { question: body, answer: result.proposal }]);
         write("");
+      }
+      if (result.browserMessages) {
+        const { infer } = await import("./browserModel");
+        result = await infer(result.browserMessages, showProgress);
       }
       setBase(source);
       setPreview(result.proposal);
@@ -413,11 +418,13 @@ export function Review({
           {ai ? (
             <>
               <p>
-                {ask
-                  ? "Sends the document and up to two prior exchanges. Editing the document resets context."
-                  : full
-                    ? "This sends the entire document to the configured model."
-                    : "This sends your selection and instruction to the configured model."}
+                {detail?.browserAI
+                  ? "Browser AI · Qwen 0.5B. The app prepares your prompt. Inference runs on this device after a one-time 491 MB download from Hugging Face."
+                  : ask
+                    ? "Sends the document and up to two prior exchanges. Editing the document resets context."
+                    : full
+                      ? "This sends the entire document to the configured model."
+                      : "This sends your selection and instruction to the configured model."}
                 Review before applying.
               </p>
               <button
@@ -431,7 +438,7 @@ export function Review({
               >
                 <Sparkles />
                 {busy
-                  ? "Working…"
+                  ? progress || "Working…"
                   : ask
                     ? "Ask question"
                     : preview

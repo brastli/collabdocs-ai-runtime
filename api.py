@@ -22,6 +22,7 @@ DB = os.getenv("DB_PATH", "data/docs.db")
 SYNC = os.getenv("SYNC_URL", "http://127.0.0.1:1234")
 Path(DB).parent.mkdir(parents=True, exist_ok=True)
 app = FastAPI(title="CollabDocs AI")
+BROWSER_AI = os.getenv("BROWSER_AI") == "1" and not os.getenv("AI_BASE_URL")
 
 
 def connect():
@@ -309,7 +310,7 @@ def detail(doc: str, u=Depends(identity), db=Depends(database)):
             (doc,),
         )
     ]
-    return dict(**row, grants=grants, notes=notes)
+    return dict(**row, grants=grants, notes=notes, browserAI=BROWSER_AI)
 
 
 class Grant(Input):
@@ -556,6 +557,8 @@ async def assist(doc: str, p: Prompt, u=Depends(identity), db=Depends(database))
             },
             {"role": "user", "content": instruction + "\n\nPassage:\n" + p.text},
         ]
+    if BROWSER_AI:
+        return {"requires_approval": True, "browserMessages": messages}
     base = os.getenv("AI_BASE_URL", "http://127.0.0.1:18081/v1")
     headers = {}
     if os.getenv("AI_API_KEY"):
